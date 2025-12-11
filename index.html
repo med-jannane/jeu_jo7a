@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Mimic &amp; L'7zali</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Cairo:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Press Start 2P', 'Cairo', cursive;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        .pixel-art {
+            image-rendering: pixelated;
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 3px white;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            box-shadow: 0 0 8px 2px rgba(255,255,255,0.8);
+            animation: shoot 3s linear infinite;
+        }
+        
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-300px) translateY(300px);
+                opacity: 0;
+            }
+        }
+        
+        .moon {
+            position: absolute;
+            top: 10%;
+            left: 15%;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255,255,255,0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .dune {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30%;
+        }
+        
+        .palm-tree {
+            position: absolute;
+            bottom: 25%;
+            animation: sway 4s ease-in-out infinite;
+        }
+        
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+        
+        .joha-character {
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pixel-button {
+            position: relative;
+            border: 4px solid;
+            box-shadow: 
+                4px 4px 0 rgba(0,0,0,0.3),
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 2px 2px 0 rgba(255,255,255,0.2);
+            transition: all 0.1s;
+        }
+        
+        .pixel-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                2px 2px 0 rgba(0,0,0,0.3),
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 2px 2px 0 rgba(255,255,255,0.2);
+        }
+        
+        .pixel-card {
+            border: 4px solid;
+            box-shadow: 
+                8px 8px 0 rgba(0,0,0,0.2),
+                inset -2px -2px 0 rgba(0,0,0,0.1),
+                inset 2px 2px 0 rgba(255,255,255,0.1);
+        }
+        
+        .shake-pixel {
+            animation: shake-pixel 0.5s;
+        }
+        
+        @keyframes shake-pixel {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-4px, 0); }
+            20%, 40%, 60%, 80% { transform: translate(4px, 0); }
+        }
+        
+        .bounce-in-pixel {
+            animation: bounce-in-pixel 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes bounce-in-pixel {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px currentColor; }
+            50% { box-shadow: 0 0 25px currentColor; }
+        }
+        
+        .pixel-text {
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+        }
+        
+        .cactus {
+            position: absolute;
+            animation: sway 5s ease-in-out infinite;
+        }
+        
+        .tent {
+            position: absolute;
+            bottom: 20%;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto relative"></div>
+  <script>
+        const defaultConfig = {
+            background_color: "#1a1a2e",
+            surface_color: "#16213e",
+            text_color: "#ffffff",
+            primary_action_color: "#0f4c75",
+            secondary_action_color: "#3282b8",
+            font_family: "Cairo",
+            font_size: 20,
+            game_title: "L'Mimic & L'7zali",
+            game_subtitle: "جو ديال الضحك و الثقافة",
+            mimic_button: "🎭 Mode Mimic",
+            amtila_button: "📜 Mode Amtila",
+            quiz_button: "🧩 Laghz Jo7a",
+            start_button: "يلا نبداو!",
+            next_button: "التالي",
+            finish_button: "سالي",
+            replay_button: "عاود اللعب",
+            home_button: "الرئيسية"
+        };
+
+        const mimicWords = [
+            { word: "طاكسي", category: "المواصلات" },
+            { word: "عطشان", category: "أحوال" },
+            { word: "كسكس", category: "ماكلة" },
+            { word: "فرح", category: "مناسبات" },
+            { word: "حمام", category: "حيوانات" },
+            { word: "طبيب", category: "مهن" },
+            { word: "موبيليا", category: "أثاث" },
+            { word: "صحرا", category: "طبيعة" },
+            { word: "عرس", category: "احتفالات" },
+            { word: "شمس", category: "طقس" },
+            { word: "قهوة", category: "مشروبات" },
+            { word: "تلفزة", category: "إلكترونيات" },
+            { word: "مدرسة", category: "أماكن" },
+            { word: "سبيطار", category: "أماكن" },
+            { word: "فلوس", category: "أشياء" }
+        ];
+
+        const amtilaQuestions = [
+            { 
+                question: "اللي حضر شي", 
+                answer: "يتقال له",
+                options: ["يتقال له", "يتعطى له", "ينساه", "يضيعو"]
+            },
+            { 
+                question: "اللي ما عندو", 
+                answer: "ما يعطي",
+                options: ["ما يعطي", "يعطي", "يبيع", "يشري"]
+            },
+            { 
+                question: "الصبر", 
+                answer: "مفتاح الفرج",
+                options: ["مفتاح الفرج", "صعيب", "مستحيل", "ما ينفع"]
+            },
+            { 
+                question: "كل واحد و", 
+                answer: "نصيبو معاه",
+                options: ["نصيبو معاه", "فلوسو معاه", "حظو برا", "صحابو معاه"]
+            },
+            { 
+                question: "اللي فات", 
+                answer: "مات",
+                options: ["مات", "رجع", "بقى", "تنسى"]
+            },
+            { 
+                question: "من شاف الناس", 
+                answer: "عاش معاهم",
+                options: ["عاش معاهم", "هرب منهم", "خاصمهم", "نساهم"]
+            },
+            { 
+                question: "اللي ما يحشمش", 
+                answer: "ما يندم",
+                options: ["ما يندم", "يندم", "يخاف", "يبكي"]
+            },
+            { 
+                question: "درهم وقاية خير من", 
+                answer: "قنطار علاج",
+                options: ["قنطار علاج", "درهم علاج", "ألف درهم", "ما عندو قيمة"]
+            },
+            { 
+                question: "السكوت", 
+                answer: "من ذهب",
+                options: ["من ذهب", "من فضة", "ما ينفع", "حرام"]
+            },
+            { 
+                question: "القرد في عين أمو", 
+                answer: "غزال",
+                options: ["غزال", "قبيح", "قرد", "حيوان"]
+            }
+        ];
+
+        const quizQuestions = [
+            { 
+                question: "شنو اللي كيمشي بلا رجلين؟", 
+                options: ["الدود", "الحية", "السمكة", "الريح"],
+                answer: "الحية",
+                johaReaction: "براڤو عليك! 🐍"
+            },
+            { 
+                question: "عندو عينين و ما كيشوفش؟", 
+                options: ["الفار", "الإبرة", "الكرسي", "الباب"],
+                answer: "الإبرة",
+                johaReaction: "واعر! جوحا فرحان بيك 🪡"
+            },
+            { 
+                question: "شنو اللي كندير��ه قبل ما نخرجو من الد��ر؟", 
+                options: ["نلبسو", "نتسناو", "نكونو داخلين", "ناكلو"],
+                answer: "نكونو داخلين",
+                johaReaction: "هههه ماشي ساهل! 😄"
+            },
+            { 
+                question: "كيف كتعرف أن القمر مغربي؟", 
+                options: ["كيشرب أتاي", "كيتكلم دارجة", "كيطلع من المغرب", "كياكل كسكس"],
+                answer: "كيطلع من المغرب",
+                johaReaction: "أحسن! القمر مغربي 🌙🇲🇦"
+            },
+            { 
+                question: "شنو اللي كياكل و ما كيشبعش؟", 
+                options: ["الجمل", "الفيل", "النار", "البحر"],
+                answer: "النار",
+                johaReaction: "صحيح! النار جيعانة ديما 🔥"
+            },
+            { 
+                question: "بيت بلا باب و بلا رجم؟", 
+                options: ["البيضة", "الخيمة", "الك��ف", "القفة"],
+                answer: "البيضة",
+                johaReaction: "مزيان! جوحا كيحب البيض 🥚"
+            },
+            { 
+                question: "شنو اللي كندخلو خشين و كنخرجوه رطب؟", 
+                options: ["الخبز", "الشاي", "الحلوى", "الكسكس"],
+                answer: "الشاي",
+                johaReaction: "بصحتك! أتاي زوين 🫖"
+            },
+            { 
+                question: "طاير بلا جناح؟", 
+                options: ["الحجر", "الدخان", "الهوا", "الغبرة"],
+                answer: "الدخان",
+                johaReaction: "زوين! الدخان طيار 💨"
+            },
+            { 
+                question: "شنو اللي كيجي مرة فالدقيقة و مرتين فالساعة؟", 
+                options: ["حرف الراء", "حرف القاف", "حرف الها��", "حرف العين"],
+                answer: "حرف القاف",
+                johaReaction: "ذكي بزاف! جوحا معجب 🧠"
+            },
+            { 
+                question: "شنو اللي كيكبر و كيصغر بلا ما كيتحرك؟", 
+                options: ["الشجرة", "الكرش", "الشمس", "ال��قت"],
+                answer: "الشمس",
+                johaReaction: "برافو! الشمس كتكبر و كتصغر ☀️"
+            }
+        ];
+
+        let gameState = {
+            screen: 'home',
+            mode: null,
+            currentIndex: 0,
+            score: 0,
+            playerName: '',
+            timeLeft: 30,
+            timerInterval: null,
+            gameData: [],
+            totalQuestions: 0
+        };
+
+        let records = [];
+
+        const dataHandler = {
+            onDataChanged(data) {
+                records = data;
+                if (gameState.screen === 'leaderboard') {
+                    renderApp();
+                }
+            }
+        };
+
+        async function saveGameResult() {
+            if (!gameState.playerName.trim()) return;
+            
+            if (records.length >= 999) {
+                showMessage("وصلنا للحد الأقصى 999! امسح بعض ��لنتائج أولاً");
+                return;
+            }
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                player_name: gameState.playerName,
+                game_mode: gameState.mode,
+                score: gameState.score,
+                total_questions: gameState.totalQuestions,
+                timestamp: new Date().toISOString()
+            });
+
+            if (!result.isOk) {
+                console.error('Failed to save game result');
+            }
+        }
+
+        function showMessage(msg) {
+            const messageEl = document.createElement('div');
+            messageEl.textContent = msg;
+            messageEl.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #ff6b35;
+                color: white;
+                padding: 15px 30px;
+                border-radius: 8px;
+                font-size: 14px;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            `;
+            document.body.appendChild(messageEl);
+            setTimeout(() => messageEl.remove(), 3000);
+        }
+
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            gameState.timeLeft = 30;
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                
+                const timerText = document.getElementById('timer-text');
+                if (timerText) {
+                    timerText.textContent = gameState.timeLeft;
+                }
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function startGame(mode) {
+            gameState.mode = mode;
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            
+            if (mode === 'mimic') {
+                gameState.gameData = shuffleArray(mimicWords).slice(0, 10);
+                gameState.totalQuestions = 10;
+                gameState.screen = 'mimic-ready';
+            } else if (mode === 'amtila') {
+                gameState.gameData = shuffleArray(amtilaQuestions).slice(0, 10);
+                gameState.totalQuestions = 10;
+                gameState.screen = 'amtila-play';
+            } else if (mode === 'quiz') {
+                gameState.gameData = shuffleArray(quizQuestions).slice(0, 10);
+                gameState.totalQuestions = 10;
+                gameState.screen = 'quiz-play';
+            }
+            
+            renderApp();
+        }
+
+        function startMimicPlay() {
+            gameState.screen = 'mimic-play';
+            renderApp();
+            startTimer();
+        }
+
+        function nextMimicWord(correct) {
+            if (correct) {
+                gameState.score++;
+                const card = document.getElementById('mimic-card');
+                if (card) {
+                    card.classList.remove('shake-pixel');
+                    void card.offsetWidth;
+                    card.classList.add('bounce-in-pixel');
+                }
+            } else {
+                const card = document.getElementById('mimic-card');
+                if (card) {
+                    card.classList.remove('bounce-in-pixel');
+                    void card.offsetWidth;
+                    card.classList.add('shake-pixel');
+                }
+            }
+            
+            gameState.currentIndex++;
+            
+            if (gameState.currentIndex >= gameState.gameData.length) {
+                stopTimer();
+                endGame();
+            } else {
+                renderApp();
+            }
+        }
+
+        function checkAmtilaAnswer(selectedAnswer) {
+            const currentQuestion = gameState.gameData[gameState.currentIndex];
+            
+            if (selectedAnswer === currentQuestion.answer) {
+                gameState.score++;
+            }
+            
+            gameState.currentIndex++;
+            
+            if (gameState.currentIndex >= gameState.gameData.length) {
+                endGame();
+            } else {
+                renderApp();
+            }
+        }
+
+        function skipAmtilaQuestion() {
+            gameState.currentIndex++;
+            
+            if (gameState.currentIndex >= gameState.gameData.length) {
+                endGame();
+            } else {
+                const input = document.getElementById('amtila-input');
+                if (input) input.value = '';
+                renderApp();
+            }
+        }
+
+        function checkQuizAnswer(selectedAnswer) {
+            const currentQuestion = gameState.gameData[gameState.currentIndex];
+            
+            if (selectedAnswer === currentQuestion.answer) {
+                gameState.score++;
+            }
+            
+            gameState.currentIndex++;
+            
+            if (gameState.currentIndex >= gameState.gameData.length) {
+                endGame();
+            } else {
+                renderApp();
+            }
+        }
+
+        function endGame() {
+            stopTimer();
+            gameState.screen = 'result';
+            saveGameResult();
+            renderApp();
+        }
+
+        function goHome() {
+            stopTimer();
+            gameState = {
+                screen: 'home',
+                mode: null,
+                currentIndex: 0,
+                score: 0,
+                playerName: '',
+                timeLeft: 30,
+                timerInterval: null,
+                gameData: [],
+                totalQuestions: 0
+            };
+            renderApp();
+        }
+
+        function showLeaderboard() {
+            gameState.screen = 'leaderboard';
+            renderApp();
+        }
+
+        function createStars() {
+            let starsHTML = '';
+            for (let i = 0; i < 80; i++) {
+                const left = Math.random() * 100;
+                const top = Math.random() * 60;
+                const delay = Math.random() * 3;
+                const size = Math.random() > 0.5 ? 2 : 3;
+                starsHTML += `<div class="star" style="left: ${left}%; top: ${top}%; animation-delay: ${delay}s; width: ${size}px; height: ${size}px;"></div>`;
+            }
+            
+            for (let i = 0; i < 2; i++) {
+                const left = Math.random() * 100;
+                const top = Math.random() * 40;
+                const delay = Math.random() * 3;
+                starsHTML += `<div class="shooting-star" style="left: ${left}%; top: ${top}%; animation-delay: ${delay}s;"></div>`;
+            }
+            
+            return starsHTML;
+        }
+
+        function createJohaCharacter(size = 80, emotion = 'happy') {
+            const config = window.elementSdk?.config || defaultConfig;
+            const textColor = config.text_color || defaultConfig.text_color;
+            
+            let face = '';
+            if (emotion === 'happy') {
+                face = `
+                    <rect x="25" y="35" width="10" height="10" fill="${textColor}"/>
+                    <rect x="45" y="35" width="10" height="10" fill="${textColor}"/>
+                    <rect x="25" y="55" width="10" height="5" fill="${textColor}"/>
+                    <rect x="35" y="60" width="10" height="5" fill="${textColor}"/>
+                    <rect x="45" y="55" width="10" height="5" fill="${textColor}"/>
+                `;
+            } else if (emotion === 'thinking') {
+                face = `
+                    <rect x="25" y="35" width="10" height="10" fill="${textColor}"/>
+                    <rect x="45" y="35" width="10" height="10" fill="${textColor}"/>
+                    <rect x="30" y="55" width="20" height="5" fill="${textColor}"/>
+                `;
+            }
+            
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 80 80" class="pixel-art joha-character">
+                    <rect x="20" y="10" width="40" height="5" fill="#8B4513"/>
+                    <rect x="15" y="15" width="50" height="5" fill="#8B4513"/>
+                    <rect x="10" y="20" width="60" height="40" fill="#D2691E"/>
+                    <rect x="15" y="60" width="50" height="5" fill="#8B4513"/>
+                    <rect x="20" y="65" width="40" height="5" fill="#8B4513"/>
+                    ${face}
+                    <rect x="30" y="0" width="20" height="15" fill="#FF6347"/>
+                    <rect x="25" y="5" width="5" height="10" fill="#FF6347"/>
+                    <rect x="50" y="5" width="5" height="10" fill="#FF6347"/>
+                </svg>
+            `;
+        }
+
+        function createDesertBackground() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            
+            return `
+                <div class="stars">${createStars()}</div>
+                
+                <svg class="moon" viewBox="0 0 80 80">
+                    <circle cx="40" cy="40" r="35" fill="${config.text_color || defaultConfig.text_color}" opacity="0.9"/>
+                    <circle cx="35" cy="35" r="5" fill="${backgroundColor}" opacity="0.3"/>
+                    <circle cx="50" cy="45" r="7" fill="${backgroundColor}" opacity="0.2"/>
+                    <circle cx="45" cy="25" r="4" fill="${backgroundColor}" opacity="0.25"/>
+                </svg>
+                
+                <svg class="dune" viewBox="0 0 1200 300" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="sand-gradient-1" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#f4a460;stop-opacity:0.6" />
+                            <stop offset="100%" style="stop-color:#d2691e;stop-opacity:0.8" />
+                        </linearGradient>
+                        <linearGradient id="sand-gradient-2" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#daa520;stop-opacity:0.7" />
+                            <stop offset="100%" style="stop-color:#cd853f;stop-opacity:0.9" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M0,150 Q300,80 600,150 T1200,150 L1200,300 L0,300 Z" fill="url(#sand-gradient-1)"/>
+                    <path d="M0,200 Q400,130 800,200 T1200,200 L1200,300 L0,300 Z" fill="url(#sand-gradient-2)"/>
+                </svg>
+                
+                <svg class="palm-tree" style="left: 10%; width: 60px;" viewBox="0 0 60 100">
+                    <rect x="26" y="40" width="8" height="60" fill="#8B4513"/>
+                    <path d="M30,40 L10,20 L15,25 L30,35 Z" fill="#228B22"/>
+                    <path d="M30,40 L50,20 L45,25 L30,35 Z" fill="#228B22"/>
+                    <path d="M30,35 L20,10 L25,15 L30,30 Z" fill="#2E8B57"/>
+                    <path d="M30,35 L40,10 L35,15 L30,30 Z" fill="#2E8B57"/>
+                </svg>
+                
+                <svg class="cactus" style="right: 15%; bottom: 28%; width: 40px;" viewBox="0 0 40 80">
+                    <rect x="14" y="20" width="12" height="60" fill="#3CB371"/>
+                    <rect x="4" y="30" width="10" height="20" fill="#3CB371"/>
+                    <rect x="26" y="35" width="10" height="25" fill="#3CB371"/>
+                    <circle cx="20" cy="35" r="2" fill="#2E8B57"/>
+                    <circle cx="20" cy="50" r="2" fill="#2E8B57"/>
+                    <circle cx="20" cy="65" r="2" fill="#2E8B57"/>
+                </svg>
+                
+                <svg class="tent" style="left: 70%; width: 80px;" viewBox="0 0 80 60">
+                    <path d="M10,60 L40,10 L70,60 Z" fill="${primaryColor}" opacity="0.7"/>
+                    <path d="M40,10 L70,60 L75,60 L40,5 Z" fill="${primaryColor}" opacity="0.5"/>
+                    <rect x="35" y="35" width="10" height="25" fill="#8B4513"/>
+                </svg>
+            `;
+        }
+
+        function renderHome() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            const gameTitle = config.game_title || defaultConfig.game_title;
+            const gameSubtitle = config.game_subtitle || defaultConfig.game_subtitle;
+            const mimicButton = config.mimic_button || defaultConfig.mimic_button;
+            const amtilaButton = config.amtila_button || defaultConfig.amtila_button;
+            const quizButton = config.quiz_button || defaultConfig.quiz_button;
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col items-center justify-center p-6">
+                        <div class="text-center bounce-in-pixel mb-8">
+                            <h1 class="pixel-text font-bold mb-4" style="font-size: ${baseSize * 2}px; color: ${textColor}; line-height: 1.6;">${gameTitle}</h1>
+                            <p class="pixel-text mb-6" style="font-size: ${baseSize * 0.9}px; color: ${textColor}; opacity: 0.9;">${gameSubtitle}</p>
+                            <div class="inline-block">${createJohaCharacter(120, 'happy')}</div>
+                        </div>
+                        
+                        <div class="w-full max-w-md space-y-4 mb-6">
+                            <div class="pixel-card rounded-lg p-4" style="background: ${surfaceColor}; border-color: ${textColor};">
+                                <input 
+                                    type="text" 
+                                    id="player-name"
+                                    placeholder="سمية ديالك؟"
+                                    class="w-full px-4 py-3 rounded border-2 text-center pixel-text"
+                                    style="font-size: ${baseSize * 0.8}px; border-color: ${primaryColor}; color: ${textColor}; background: ${backgroundColor}; font-family: ${fontFamily};"
+                                    value="${gameState.playerName}"
+                                />
+                            </div>
+                            
+                            <button 
+                                id="mimic-btn"
+                                class="w-full pixel-button rounded-lg py-4 px-6 pulse-glow cursor-pointer"
+                                style="background: ${primaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">${mimicButton}</div>
+                            </button>
+                            
+                            <button 
+                                id="amtila-btn"
+                                class="w-full pixel-button rounded-lg py-4 px-6 cursor-pointer"
+                                style="background: ${secondaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">${amtilaButton}</div>
+                            </button>
+                            
+                            <button 
+                                id="quiz-btn"
+                                class="w-full pixel-button rounded-lg py-4 px-6 cursor-pointer"
+                                style="background: ${surfaceColor}; border-color: ${textColor}; color: ${textColor}; font-size: ${baseSize}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">${quizButton}</div>
+                            </button>
+                            
+                            <button 
+                                id="leaderboard-btn"
+                                class="w-full pixel-button rounded-lg py-3 px-6 cursor-pointer"
+                                style="background: transparent; border-color: ${primaryColor}; color: ${textColor}; font-size: ${baseSize * 0.8}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">🏆 النتائج</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMimicReady() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            
+            const startButton = config.start_button || defaultConfig.start_button;
+            const homeButton = config.home_button || defaultConfig.home_button;
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col items-center justify-center p-6">
+                        <div class="text-center bounce-in-pixel max-w-lg">
+                            <div class="mb-6">${createJohaCharacter(100, 'thinking')}</div>
+                            <h2 class="pixel-text font-bold mb-6" style="font-size: ${baseSize * 1.5}px; color: ${textColor}; line-height: 1.8;">كيفاش ن��عبو؟</h2>
+                            
+                            <div class="pixel-card rounded-lg p-6 mb-6 text-right" style="background: ${surfaceColor}; border-color: ${textColor};">
+                                <div class="space-y-4 pixel-text" style="font-size: ${baseSize * 0.7}px; color: ${textColor}; line-height: 2;">
+                                    <div>1️⃣ حط التيليفون فوق راسك</div>
+                                    <div>2️⃣ صحابك غادي يميميو ليك</div>
+                                    <div>3️⃣ فوق = صح ✅</div>
+                                    <div>تحت = تجاوز ⏭️</div>
+                                    <div>⏱️ عندك 30 ثانية!</div>
+                                </div>
+                            </div>
+                            
+                            <button 
+                                id="start-mimic-btn"
+                                class="w-full pixel-button pulse-glow rounded-lg py-4 px-6 mb-3 cursor-pointer"
+                                style="background: ${primaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">${startButton}</div>
+                            </button>
+                            
+                            <button 
+                                id="home-from-ready-btn"
+                                class="pixel-text cursor-pointer"
+                                style="color: ${textColor}; font-size: ${baseSize * 0.7}px; font-family: ${fontFamily}; opacity: 0.7; background: none; border: none;"
+                            >
+                                ${homeButton}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMimicPlay() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            const finishButton = config.finish_button || defaultConfig.finish_button;
+            
+            const currentWord = gameState.gameData[gameState.currentIndex];
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col">
+                        <div class="p-4 flex justify-between items-center pixel-card" style="background: ${surfaceColor}; border-color: ${textColor}; border-width: 0 0 4px 0;">
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                نقط: ${gameState.score}
+                            </div>
+                            <div class="pixel-text" style="color: ${primaryColor}; font-size: ${baseSize}px;">
+                                <span id="timer-text">${gameState.timeLeft}</span>⏱️
+                            </div>
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                ${gameState.currentIndex + 1}/${gameState.totalQuestions}
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 flex flex-col items-center justify-center p-6">
+                            <div 
+                                id="mimic-card"
+                                class="pixel-card rounded-lg p-8 text-center w-full max-w-md"
+                                style="background: ${surfaceColor}; border-color: ${textColor};"
+                                ontouchstart="this.dataset.startY = event.touches[0].clientY"
+                                ontouchend="
+                                    const endY = event.changedTouches[0].clientY;
+                                    const startY = parseFloat(this.dataset.startY);
+                                    const diff = startY - endY;
+                                    if (Math.abs(diff) > 50) {
+                                        if (diff > 0) nextMimicWord(true);
+                                        else nextMimicWord(false);
+                                    }
+                                "
+                            >
+                                <div class="pixel-text mb-4" style="font-size: ${baseSize * 0.7}px; color: ${secondaryColor};">
+                                    ${currentWord.category}
+                                </div>
+                                <div class="pixel-text mb-6" style="font-size: ${baseSize * 2}px; color: ${textColor}; line-height: 1.8;">
+                                    ${currentWord.word}
+                                </div>
+                                <div>${createJohaCharacter(60, 'happy')}</div>
+                            </div>
+                            
+                            <div class="mt-8 flex gap-4">
+                                <button 
+                                    id="skip-mimic-btn"
+                                    class="pixel-button rounded-lg p-4 cursor-pointer"
+                                    style="background: ${secondaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize * 1.2}px;"
+                                >
+                                    ⏭️
+                                </button>
+                                <button 
+                                    id="correct-mimic-btn"
+                                    class="pixel-button rounded-lg p-4 cursor-pointer"
+                                    style="background: ${primaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize * 1.2}px;"
+                                >
+                                    ✅
+                                </button>
+                            </div>
+                            
+                            <button 
+                                id="finish-mimic-btn"
+                                class="mt-6 px-6 py-2 pixel-button rounded-lg pixel-text cursor-pointer"
+                                style="background: ${surfaceColor}; border-color: ${textColor}; color: ${textColor}; font-size: ${baseSize * 0.7}px; font-family: ${fontFamily};"
+                            >
+                                ${finishButton}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAmtilaPlay() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            const finishButton = config.finish_button || defaultConfig.finish_button;
+            
+            const currentQuestion = gameState.gameData[gameState.currentIndex];
+            
+            // Mélanger les options pour que la bonne réponse ne soit pas toujours en haut
+            const shuffledOptions = shuffleArray(currentQuestion.options);
+            
+            const optionsHTML = shuffledOptions.map(option => `
+                <button 
+                    class="amtila-option-btn w-full pixel-button rounded-lg py-3 px-4 text-center pixel-text hover:scale-105 transition-transform cursor-pointer"
+                    data-answer="${option}"
+                    style="background: ${surfaceColor}; border-color: ${primaryColor}; color: ${textColor}; font-size: ${baseSize * 0.8}px; font-family: ${fontFamily}; line-height: 1.6;"
+                >
+                    ${option}
+                </button>
+            `).join('');
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col">
+                        <div class="p-4 flex justify-between items-center pixel-card" style="background: ${surfaceColor}; border-color: ${textColor}; border-width: 0 0 4px 0;">
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                نقط: ${gameState.score}
+                            </div>
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                ${gameState.currentIndex + 1}/${gameState.totalQuestions}
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 flex flex-col items-center justify-center p-6">
+                            <div class="mb-4">${createJohaCharacter(80, 'thinking')}</div>
+                            
+                            <div 
+                                id="amtila-card"
+                                class="pixel-card rounded-lg p-6 w-full max-w-lg mb-6"
+                                style="background: ${surfaceColor}; border-color: ${textColor};"
+                            >
+                                <div class="pixel-text text-center mb-6" style="font-size: ${baseSize * 1.1}px; color: ${textColor}; line-height: 1.8;">
+                                    ${currentQuestion.question}
+                                </div>
+                                
+                                <div class="space-y-3">
+                                    ${optionsHTML}
+                                </div>
+                            </div>
+                            
+                            <button 
+                                id="finish-amtila-btn"
+                                class="px-6 py-2 pixel-button rounded-lg pixel-text cursor-pointer"
+                                style="background: ${surfaceColor}; border-color: ${textColor}; color: ${textColor}; font-size: ${baseSize * 0.7}px; font-family: ${fontFamily};"
+                            >
+                                ${finishButton}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuizPlay() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            const finishButton = config.finish_button || defaultConfig.finish_button;
+            
+            const currentQuestion = gameState.gameData[gameState.currentIndex];
+            
+            const optionsHTML = currentQuestion.options.map(option => `
+                <button 
+                    class="quiz-option-btn w-full pixel-button rounded-lg py-3 px-4 text-right pixel-text hover:scale-105 transition-transform cursor-pointer"
+                    data-answer="${option}"
+                    style="background: ${surfaceColor}; border-color: ${primaryColor}; color: ${textColor}; font-size: ${baseSize * 0.7}px; font-family: ${fontFamily}; line-height: 1.6;"
+                >
+                    ${option}
+                </button>
+            `).join('');
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col">
+                        <div class="p-4 flex justify-between items-center pixel-card" style="background: ${surfaceColor}; border-color: ${textColor}; border-width: 0 0 4px 0;">
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                نقط: ${gameState.score}
+                            </div>
+                            <div class="pixel-text" style="color: ${textColor}; font-size: ${baseSize * 0.8}px;">
+                                ${gameState.currentIndex + 1}/${gameState.totalQuestions}
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 flex flex-col items-center justify-center p-6">
+                            <div class="mb-4">${createJohaCharacter(80, 'thinking')}</div>
+                            
+                            <div class="pixel-card rounded-lg p-6 w-full max-w-lg mb-6" style="background: ${surfaceColor}; border-color: ${textColor};">
+                                <div class="pixel-text text-center mb-6" style="font-size: ${baseSize}px; color: ${textColor}; line-height: 1.8;">
+                                    ${currentQuestion.question}
+                                </div>
+                                
+                                <div class="space-y-3">
+                                    ${optionsHTML}
+                                </div>
+                            </div>
+                            
+                            <button 
+                                id="finish-quiz-btn"
+                                class="px-6 py-2 pixel-button rounded-lg pixel-text cursor-pointer"
+                                style="background: ${surfaceColor}; border-color: ${textColor}; color: ${textColor}; font-size: ${baseSize * 0.7}px; font-family: ${fontFamily};"
+                            >
+                                ${finishButton}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResult() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            const replayButton = config.replay_button || defaultConfig.replay_button;
+            const homeButton = config.home_button || defaultConfig.home_button;
+            
+            const percentage = Math.round((gameState.score / gameState.totalQuestions) * 100);
+            let emotion = 'happy';
+            let message = 'زوين بزاف!';
+            
+            if (percentage >= 80) {
+                emotion = 'happy';
+                message = 'واعر! أنت بطل!';
+            } else if (percentage >= 60) {
+                emotion = 'happy';
+                message = 'مزيان! كملتي مزيان';
+            } else if (percentage >= 40) {
+                emotion = 'thinking';
+                message = 'ماشي خايب!';
+            } else {
+                emotion = 'thinking';
+                message = 'عاود تاني غادي تولي أحسن';
+            }
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full flex flex-col items-center justify-center p-6">
+                        <div class="bounce-in-pixel text-center max-w-md w-full">
+                            <div class="mb-6">${createJohaCharacter(140, emotion)}</div>
+                            
+                            <h2 class="pixel-text mb-4" style="font-size: ${baseSize * 1.5}px; color: ${textColor}; line-height: 1.8;">${message}</h2>
+                            <p class="pixel-text mb-6" style="font-size: ${baseSize * 0.8}px; color: ${textColor}; opacity: 0.9;">
+                                ${gameState.playerName}
+                            </p>
+                            
+                            <div class="pixel-card rounded-lg p-8 mb-6" style="background: ${surfaceColor}; border-color: ${textColor};">
+                                <div class="pixel-text mb-4" style="font-size: ${baseSize * 2}px; color: ${primaryColor};">
+                                    ${gameState.score}/${gameState.totalQuestions}
+                                </div>
+                                <div class="pixel-text" style="font-size: ${baseSize * 0.8}px; color: ${textColor};">
+                                    ${percentage}% صحيح
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <button 
+                                    id="replay-btn"
+                                    class="w-full pixel-button rounded-lg py-4 px-6 cursor-pointer"
+                                    style="background: ${primaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize * 0.8}px; font-family: ${fontFamily};"
+                                >
+                                    <div class="pixel-text">${replayButton}</div>
+                                </button>
+                                
+                                <button 
+                                    id="home-from-result-btn"
+                                    class="w-full pixel-button rounded-lg py-3 px-6 cursor-pointer"
+                                    style="background: ${surfaceColor}; border-color: ${secondaryColor}; color: ${textColor}; font-size: ${baseSize * 0.8}px; font-family: ${fontFamily};"
+                                >
+                                    <div class="pixel-text">${homeButton}</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLeaderboard() {
+            const config = window.elementSdk?.config || defaultConfig;
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseFontStack = 'Press Start 2P, Cairo, cursive';
+            const fontFamily = `${customFont}, ${baseFontStack}`;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            
+            const homeButton = config.home_button || defaultConfig.home_button;
+            
+            const sortedRecords = [...records].sort((a, b) => b.score - a.score).slice(0, 10);
+            
+            const recordsHTML = sortedRecords.length > 0 ? sortedRecords.map((record, index) => {
+                const medals = ['🥇', '🥈', '🥉'];
+                const medal = index < 3 ? medals[index] : `${index + 1}`;
+                const percentage = Math.round((record.score / record.total_questions) * 100);
+                const modeEmoji = record.game_mode === 'mimic' ? '🎭' : record.game_mode === 'quiz' ? '🧩' : '📜';
+                
+                return `
+                    <div class="flex items-center justify-between p-4 pixel-card rounded-lg mb-3" style="background: ${surfaceColor}; border-color: ${textColor};">
+                        <div class="flex items-center gap-3">
+                            <div class="pixel-text" style="font-size: ${baseSize * 0.8}px; color: ${textColor}; min-width: ${baseSize * 2}px;">${medal}</div>
+                            <div>
+                                <div class="pixel-text" style="font-size: ${baseSize * 0.7}px; color: ${textColor};">${record.player_name}</div>
+                                <div style="font-size: ${baseSize * 0.6}px; color: ${textColor}; opacity: 0.6;">
+                                    ${modeEmoji}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-left">
+                            <div class="pixel-text" style="font-size: ${baseSize * 0.7}px; color: ${primaryColor};">
+                                ${record.score}/${record.total_questions}
+                            </div>
+                            <div class="pixel-text" style="font-size: ${baseSize * 0.5}px; color: ${textColor}; opacity: 0.6;">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `
+                <div class="text-center p-8 pixel-card rounded-lg" style="background: ${surfaceColor}; border-color: ${textColor};">
+                    <div class="mb-4">${createJohaCharacter(100, 'thinking')}</div>
+                    <p class="pixel-text" style="font-size: ${baseSize * 0.7}px; color: ${textColor}; opacity: 0.6; line-height: 1.8;">
+                        مازال ما لعب حتى واحد!
+                    </p>
+                </div>
+            `;
+            
+            return `
+                <div class="min-h-full relative" style="font-family: ${fontFamily}; background: ${backgroundColor};">
+                    ${createDesertBackground()}
+                    
+                    <div class="relative z-10 min-h-full p-6">
+                        <div class="max-w-2xl mx-auto">
+                            <div class="text-center mb-6">
+                                <h2 class="pixel-text mb-4" style="font-size: ${baseSize * 1.5}px; color: ${textColor}; line-height: 1.8;">🏆 أحسن ا��لاعبين</h2>
+                                <p class="pixel-text" style="font-size: ${baseSize * 0.7}px; color: ${textColor}; opacity: 0.7;">
+                                    أفضل 10 نتائج
+                                </p>
+                            </div>
+                            
+                            <div class="mb-6">
+                                ${recordsHTML}
+                            </div>
+                            
+                            <button 
+                                id="home-from-leaderboard-btn"
+                                class="w-full pixel-button rounded-lg py-3 px-6 cursor-pointer"
+                                style="background: ${primaryColor}; border-color: ${textColor}; color: white; font-size: ${baseSize * 0.8}px; font-family: ${fontFamily};"
+                            >
+                                <div class="pixel-text">${homeButton}</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderApp() {
+            const app = document.getElementById('app');
+            
+            let content = '';
+            switch(gameState.screen) {
+                case 'home':
+                    content = renderHome();
+                    break;
+                case 'mimic-ready':
+                    content = renderMimicReady();
+                    break;
+                case 'mimic-play':
+                    content = renderMimicPlay();
+                    break;
+                case 'amtila-play':
+                    content = renderAmtilaPlay();
+                    break;
+                case 'quiz-play':
+                    content = renderQuizPlay();
+                    break;
+                case 'result':
+                    content = renderResult();
+                    break;
+                case 'leaderboard':
+                    content = renderLeaderboard();
+                    break;
+            }
+            
+            app.innerHTML = content;
+            
+            // Attach event listeners after rendering
+            if (gameState.screen === 'home') {
+                const mimicBtn = document.getElementById('mimic-btn');
+                const amtilaBtn = document.getElementById('amtila-btn');
+                const quizBtn = document.getElementById('quiz-btn');
+                const leaderboardBtn = document.getElementById('leaderboard-btn');
+                const playerNameInput = document.getElementById('player-name');
+                
+                if (mimicBtn) {
+                    mimicBtn.addEventListener('click', () => {
+                        if (playerNameInput.value.trim()) {
+                            gameState.playerName = playerNameInput.value;
+                            startGame('mimic');
+                        }
+                    });
+                }
+                
+                if (amtilaBtn) {
+                    amtilaBtn.addEventListener('click', () => {
+                        if (playerNameInput.value.trim()) {
+                            gameState.playerName = playerNameInput.value;
+                            startGame('amtila');
+                        }
+                    });
+                }
+                
+                if (quizBtn) {
+                    quizBtn.addEventListener('click', () => {
+                        if (playerNameInput.value.trim()) {
+                            gameState.playerName = playerNameInput.value;
+                            startGame('quiz');
+                        }
+                    });
+                }
+                
+                if (leaderboardBtn) {
+                    leaderboardBtn.addEventListener('click', () => {
+                        showLeaderboard();
+                    });
+                }
+            } else if (gameState.screen === 'mimic-ready') {
+                const startBtn = document.getElementById('start-mimic-btn');
+                const homeBtn = document.getElementById('home-from-ready-btn');
+                
+                if (startBtn) startBtn.addEventListener('click', startMimicPlay);
+                if (homeBtn) homeBtn.addEventListener('click', goHome);
+            } else if (gameState.screen === 'mimic-play') {
+                const skipBtn = document.getElementById('skip-mimic-btn');
+                const correctBtn = document.getElementById('correct-mimic-btn');
+                const finishBtn = document.getElementById('finish-mimic-btn');
+                
+                if (skipBtn) skipBtn.addEventListener('click', () => nextMimicWord(false));
+                if (correctBtn) correctBtn.addEventListener('click', () => nextMimicWord(true));
+                if (finishBtn) finishBtn.addEventListener('click', endGame);
+            } else if (gameState.screen === 'amtila-play') {
+                const finishBtn = document.getElementById('finish-amtila-btn');
+                if (finishBtn) finishBtn.addEventListener('click', endGame);
+                
+                const optionBtns = document.querySelectorAll('.amtila-option-btn');
+                optionBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const answer = e.currentTarget.dataset.answer;
+                        checkAmtilaAnswer(answer);
+                    });
+                });
+            } else if (gameState.screen === 'quiz-play') {
+                const finishBtn = document.getElementById('finish-quiz-btn');
+                if (finishBtn) finishBtn.addEventListener('click', endGame);
+                
+                const optionBtns = document.querySelectorAll('.quiz-option-btn');
+                optionBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const answer = e.currentTarget.dataset.answer;
+                        checkQuizAnswer(answer);
+                    });
+                });
+            } else if (gameState.screen === 'result') {
+                const replayBtn = document.getElementById('replay-btn');
+                const homeBtn = document.getElementById('home-from-result-btn');
+                
+                if (replayBtn) replayBtn.addEventListener('click', () => startGame(gameState.mode));
+                if (homeBtn) homeBtn.addEventListener('click', goHome);
+            } else if (gameState.screen === 'leaderboard') {
+                const homeBtn = document.getElementById('home-from-leaderboard-btn');
+                if (homeBtn) homeBtn.addEventListener('click', goHome);
+            }
+        }
+
+        async function onConfigChange(config) {
+            renderApp();
+        }
+
+        async function init() {
+            const dataSdkResult = await window.dataSdk.init(dataHandler);
+            if (!dataSdkResult.isOk) {
+                console.error('Failed to initialize data SDK');
+            }
+
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    config.background_color = value;
+                                    window.elementSdk.setConfig({ background_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.surface_color || defaultConfig.surface_color,
+                                set: (value) => {
+                                    config.surface_color = value;
+                                    window.elementSdk.setConfig({ surface_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    config.text_color = value;
+                                    window.elementSdk.setConfig({ text_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                                set: (value) => {
+                                    config.primary_action_color = value;
+                                    window.elementSdk.setConfig({ primary_action_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                                set: (value) => {
+                                    config.secondary_action_color = value;
+                                    window.elementSdk.setConfig({ secondary_action_color: value });
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: {
+                            get: () => config.font_family || defaultConfig.font_family,
+                            set: (value) => {
+                                config.font_family = value;
+                                window.elementSdk.setConfig({ font_family: value });
+                            }
+                        },
+                        fontSizeable: {
+                            get: () => config.font_size || defaultConfig.font_size,
+                            set: (value) => {
+                                config.font_size = value;
+                                window.elementSdk.setConfig({ font_size: value });
+                            }
+                        }
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["game_title", config.game_title || defaultConfig.game_title],
+                        ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+                        ["mimic_button", config.mimic_button || defaultConfig.mimic_button],
+                        ["amtila_button", config.amtila_button || defaultConfig.amtila_button],
+                        ["quiz_button", config.quiz_button || defaultConfig.quiz_button],
+                        ["start_button", config.start_button || defaultConfig.start_button],
+                        ["next_button", config.next_button || defaultConfig.next_button],
+                        ["finish_button", config.finish_button || defaultConfig.finish_button],
+                        ["replay_button", config.replay_button || defaultConfig.replay_button],
+                        ["home_button", config.home_button || defaultConfig.home_button]
+                    ])
+                });
+            }
+            
+            renderApp();
+        }
+
+        init();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ac5de56013e0bf3',t:'MTc2NTQ2NTQwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
